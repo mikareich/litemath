@@ -1,0 +1,13 @@
+{
+  "name": "@litemath/svelte",
+  "version": "0.1.0",
+  "type": "module",
+  "svelte": "./dist/LiteMathInput.svelte",
+  "types": "./dist/LiteMathInput.svelte.d.ts",
+  "dependencies": {
+    "@litemath/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "svelte": "^5.0.0"
+  }
+}
