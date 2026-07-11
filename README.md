@@ -282,3 +282,39 @@ bun run demo
 ```
 
 `bun run verify` runs strict type checks, all Vitest/happy-dom tests, and the mandatory minified+gzip core size check. `bun run size` always prints the current byte and KiB values and exits nonzero above 25,600 bytes.
+
+## Production Docker
+
+`bun run build:production` builds every package and assembles a self-contained static site in `dist-demo/`. The production container uses Bun only in its build stage and serves that directory from Nginx on port 80.
+
+```sh
+docker build -f Dockerfile.vercel -t litemath:production .
+docker run --rm -p 3000:80 litemath:production
+```
+
+Open `http://localhost:3000`. The image exposes `/healthz` for container health checks. It contains only Nginx and the production assets; workspace sources, tests, development dependencies, and `node_modules` remain in the discarded build stage.
+
+For non-container hosting, the corresponding commands are:
+
+```sh
+bun run build:production
+bun run start
+```
+
+The Bun start command serves the repository layout on `PORT`, defaulting to 3000. The Docker image starts Nginx directly and does not use the package `start` script.
+
+## Vercel Container Deployment
+
+Vercel automatically detects the root-level `Dockerfile.vercel`, builds it as an OCI image, stores it in Vercel Container Registry, and routes project traffic to the resulting Vercel Function. Container Images permission must be available for the Vercel account and project.
+
+No dashboard Build Command, Start Command, Output Directory, or `PORT` variable is required. Use the `Other` framework preset and leave previous build overrides empty. The image listens on Vercel's default container port 80.
+
+Deploy by connecting the Git repository or with the Vercel CLI:
+
+```sh
+vercel deploy
+```
+
+Local Vercel emulation is available through `vercel dev` when the Vercel CLI, Docker CLI, and Docker daemon are installed.
+
+Vercel runs the image as an autoscaling Function. Production instances without traffic scale down after five minutes, the filesystem is ephemeral, and a scale-in sends `SIGTERM` with a 30-second grace period. LiteMathInput stores no server-side state, so these constraints require no application changes.

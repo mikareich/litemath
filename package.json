@@ -7,8 +7,10 @@
   ],
   "scripts": {
     "build": "bun scripts/build.ts",
+    "build:production": "bun run build && bun scripts/build-demo.ts",
     "demo": "bun run build && bun --hot demo/server.ts",
     "size": "bun scripts/check-size.ts",
+    "start": "bun demo/server.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit && svelte-check --tsconfig ./tsconfig.json",
     "verify": "bun run typecheck && bun run test && bun run size"

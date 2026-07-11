@@ -7,3 +7,4 @@ Horizontale Reihenfolge kombinierter Skripte ist nicht definiert -> Superscript 
 Backspace-Auflösung an Feldgrenzen ist für Geschwisterfelder mehrdeutig -> Gesamte Struktur wird in Leserichtung flach in die Eltern-Row gehoben und kein nicht-leerer Inhalt verworfen -> Datenerhalt hat Vorrang.
 Ungültige kontrollierte Wrapper-Werte könnten den bestehenden Editor löschen -> Fehler werden an den Aufrufer weitergegeben und das bestehende Modell bleibt atomar erhalten -> Parserfehler bleiben sichtbar und Daten gehen nicht verloren.
 Bun-Version für Host und Container -> Bun 1.3.14 wird in `packageManager` und Container-Image fest gepinnt -> Reproduzierbare Installation und identische Laufzeit.
+Produktions-Container könnte den Bun-Demoserver ausführen oder statische Dateien ausliefern -> Multi-Stage-Build mit Bun und schlankem Nginx-Runtime-Image auf Port 80 -> Die Anwendung ist nach dem Build vollständig statisch und entspricht so Vercels Container-Image-Empfehlung.

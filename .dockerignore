@@ -1,3 +1,7 @@
 .git
+.vercel
 node_modules
 **/dist
+coverage
+dist-demo
+*.log
