@@ -18,4 +18,13 @@
 .lmi-placeholder { display: inline-block; width: .5em; height: .75em; margin: 0 .08em; border: 1px dashed currentColor; opacity: .3; }
 .lmi-mobile-input { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .lmi-live-region { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.lmi-keyboard { display: grid; gap: 8px; font-family: system-ui, sans-serif; }
+.lmi-keyboard-tabs { display: flex; gap: 4px; }
+.lmi-keyboard-tab, .lmi-key { min-width: 44px; min-height: 44px; box-sizing: border-box; border: 1px solid currentColor; border-radius: 6px; color: inherit; background: transparent; font: inherit; cursor: pointer; }
+.lmi-keyboard-tab { padding: 0 14px; opacity: .65; }
+.lmi-keyboard-tab-active { opacity: 1; border-bottom-width: 3px; }
+.lmi-keyboard-panel { display: grid; gap: 6px; }
+.lmi-keyboard-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 6px; }
+.lmi-key { grid-column: span var(--lmi-key-span, 1); font-family: "STIX Two Math", "Cambria Math", Georgia, serif; font-size: 1rem; }
+.lmi-key:focus-visible, .lmi-keyboard-tab:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 @keyframes lmi-blink { 50% { opacity: 0; } }
