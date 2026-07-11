@@ -47,6 +47,12 @@ describe("VirtualKeyboard", () => {
     expect(engine.getLatex()).toBe("\\frac{}{}");
   });
 
+  it("activates keys with Enter", () => {
+    keyboard = new VirtualKeyboard(keyboardHost, engine, PRESET_BASIC);
+    keyboardHost.querySelector<HTMLElement>('[aria-label="7"]')!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    expect(engine.getLatex()).toBe("7");
+  });
+
   it("executes backspace", () => {
     keyboard = new VirtualKeyboard(keyboardHost, engine, PRESET_BASIC);
     press("7"); press("Backspace");
@@ -73,6 +79,12 @@ describe("VirtualKeyboard", () => {
     press("Relations");
     expect(keyboardHost.querySelector('[role="tab"][aria-selected="true"]')!.textContent).toBe("Relations");
     expect(keyboardHost.querySelector('[aria-label="Not equal"]')).not.toBeNull();
+  });
+
+  it("switches tabs with Space", () => {
+    keyboard = new VirtualKeyboard(keyboardHost, engine, PRESET_ALGEBRA);
+    keyboardHost.querySelector<HTMLElement>('[aria-label="Relations"]')!.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true }));
+    expect(keyboardHost.querySelector('[aria-selected="true"]')!.textContent).toBe("Relations");
   });
 
   it("sets toolbar, group, button, and tab ARIA", () => {

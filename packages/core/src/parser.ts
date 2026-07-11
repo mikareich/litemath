@@ -77,7 +77,10 @@ class Parser {
       this.position++;
       return { type: "paren", pair: "()", body: this.parseRow("\\right)") };
     }
-    if (symbols.has(command as SymbolName)) return { type: "symbol", name: command as SymbolName };
+    if (symbols.has(command as SymbolName)) {
+      if (this.peek() === " ") this.position++;
+      return { type: "symbol", name: command as SymbolName };
+    }
     this.fail(`Unsupported command '\\${command}'`, start);
   }
 

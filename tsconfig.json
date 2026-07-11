@@ -14,7 +14,11 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "ES2022",
-    "types": ["bun", "node", "vitest/globals"]
+    "types": ["bun", "node", "vitest/globals"],
+    "baseUrl": ".",
+    "paths": {
+      "@litemath/core": ["packages/core/src/index.ts"]
+    }
   },
   "include": ["packages/**/*.ts", "packages/**/*.tsx", "packages/**/*.svelte", "scripts/**/*.ts", "vitest.config.ts"],
   "exclude": ["**/dist/**", "node_modules"]

@@ -52,7 +52,12 @@ describe("LiteMathInput", () => {
   });
 
   it("creates and combines superscript and subscript", () => {
-    key("x"); key("^"); key("2"); key("ArrowRight"); key("_"); key("i");
+    key("x"); key("^"); key("2"); key("_"); key("i");
+    expect(engine.getLatex()).toBe("x^{2}_{i}");
+  });
+
+  it("adds a superscript directly from a subscript", () => {
+    key("x"); key("_"); key("i"); key("^"); key("2");
     expect(engine.getLatex()).toBe("x^{2}_{i}");
   });
 
@@ -69,6 +74,16 @@ describe("LiteMathInput", () => {
   it("removes the previous character", () => {
     engine.setLatex("12"); key("Backspace");
     expect(engine.getLatex()).toBe("1");
+  });
+
+  it.each([
+    ["\\frac{12}{34}", "1234"],
+    ["\\sqrt{12}", "12"],
+    ["(12)", "12"],
+    ["x^{2}_{i}", "x2i"],
+  ])("preserves content when backspacing after %s", (source, expected) => {
+    engine.setLatex(source); key("Backspace");
+    expect(engine.getLatex()).toBe(expected);
   });
 
   it("dissolves a structure at the start of a field", () => {
@@ -103,6 +118,13 @@ describe("LiteMathInput", () => {
     expect(listener).toHaveBeenCalledOnce();
   });
 
+  it("bubbles host events with the LaTeX detail", () => {
+    const listener = vi.fn();
+    document.body.addEventListener("change", listener, { once: true });
+    key("x");
+    expect(listener.mock.calls[0]![0]).toMatchObject({ detail: "x", bubbles: true });
+  });
+
   it("updates tokens synchronously", () => {
     key("2"); key("x");
     expect(engine.getTokens()).toEqual([{ type: "num", value: "2" }, { type: "var", value: "x" }]);
@@ -130,6 +152,11 @@ describe("LiteMathInput", () => {
   it("focuses the editor", () => {
     engine.focus();
     expect(document.activeElement).toBe(host.querySelector(".lmi-editor"));
+  });
+
+  it("focuses the mobile bridge after touch input", () => {
+    host.querySelector<HTMLElement>(".lmi-editor")!.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch", bubbles: true }));
+    expect(document.activeElement).toBe(host.querySelector(".lmi-mobile-input"));
   });
 
   it("inserts a parsed fragment", () => {

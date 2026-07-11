@@ -26,4 +26,10 @@ const serializeNode = (node: MathNode): string => {
   }
 };
 
-export const serializeLatex = (value: Row): string => value.children.map(serializeNode).join("");
+export const serializeLatex = (value: Row): string => value.children.map((node, index) => {
+  const serialized = serializeNode(node);
+  const next = value.children[index + 1];
+  return node.type === "symbol" && next?.type === "char" && /[a-zA-Z]/.test(next.value)
+    ? `${serialized} `
+    : serialized;
+}).join("");

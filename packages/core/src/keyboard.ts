@@ -50,11 +50,19 @@ export class VirtualKeyboard {
       button.textContent = tab.label;
       button.setAttribute("aria-label", tab.label);
       button.setAttribute("aria-selected", String(tab.id === this.activeTab));
-      button.addEventListener("pointerdown", (event) => {
-        event.preventDefault();
+      const activate = () => {
         this.activeTab = tab.id;
         this.render();
         this.engine.focus();
+      };
+      button.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        activate();
+      });
+      button.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        activate();
       });
       tabs.append(button);
     }
@@ -81,11 +89,19 @@ export class VirtualKeyboard {
     button.textContent = key.label;
     button.setAttribute("aria-label", key.aria);
     if (key.span) button.style.setProperty("--lmi-key-span", String(key.span));
-    button.addEventListener("pointerdown", (event) => {
-      event.preventDefault();
+    const activate = () => {
       if (key.command) this.engine.execute(key.command);
       else if (key.latex !== undefined) this.engine.insertLatex(key.latex);
       this.engine.focus();
+    };
+    button.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      activate();
+    });
+    button.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      activate();
     });
     return button;
   }

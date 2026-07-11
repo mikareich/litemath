@@ -21,4 +21,10 @@ describe("parser/serializer round trips", () => {
   it("canonicalizes left/right parentheses", () => {
     expect(serializeLatex(parseLatex("\\left(x\\right)"))).toBe("(x)");
   });
+
+  it.each(["pi", "cdot", "le", "ge", "ne", "pm", "infty", "rightarrow"])("separates symbol %s from a following variable", (name) => {
+    const tree = parseLatex(`\\${name} x`);
+    expect(parseLatex(serializeLatex(tree))).toEqual(tree);
+    expect(serializeLatex(tree)).toBe(`\\${name} x`);
+  });
 });

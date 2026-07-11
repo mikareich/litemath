@@ -4,6 +4,13 @@
   "type": "module",
   "svelte": "./dist/LiteMathInput.svelte",
   "types": "./dist/LiteMathInput.svelte.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/LiteMathInput.svelte.d.ts",
+      "svelte": "./dist/LiteMathInput.svelte",
+      "default": "./dist/LiteMathInput.svelte"
+    }
+  },
   "dependencies": {
     "@litemath/core": "workspace:*"
   },

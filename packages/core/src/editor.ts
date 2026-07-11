@@ -30,12 +30,14 @@ export class LiteMathInput extends EventTarget {
     this.mobileInput = document.createElement("input");
     this.mobileInput.className = "lmi-mobile-input";
     this.mobileInput.tabIndex = -1;
-    this.mobileInput.setAttribute("aria-hidden", "true");
+    this.mobileInput.inputMode = "text";
+    this.mobileInput.setAttribute("aria-label", "Math keyboard input");
     this.liveRegion = document.createElement("span");
     this.liveRegion.className = "lmi-live-region";
     this.liveRegion.setAttribute("aria-live", "polite");
     element.replaceChildren(this.editor, this.mobileInput, this.liveRegion);
     this.editor.addEventListener("keydown", this.onKeydown);
+    this.editor.addEventListener("pointerdown", this.onPointerdown);
     this.mobileInput.addEventListener("input", this.onMobileInput);
     this.render();
   }
@@ -78,7 +80,7 @@ export class LiteMathInput extends EventTarget {
     else if (command === "up" || command === "down") this.cursor = moveVertical(this.model, this.cursor, command);
     else if (command === "backspace") this.cursor = backspace(this.model, this.cursor);
     else if (command === "fraction") this.cursor = insertFraction(this.cursor);
-    else if (command === "sup" || command === "sub") this.cursor = insertScript(this.cursor, command);
+    else if (command === "sup" || command === "sub") this.cursor = insertScript(this.model, this.cursor, command);
     else if (command === "paren") this.cursor = insertParen(this.cursor);
     else if (command === "sqrt") {
       const radicand = row();
@@ -86,7 +88,7 @@ export class LiteMathInput extends EventTarget {
       this.cursor = { row: radicand, index: 0 };
     } else if (command === "submit") {
       this.dispatchEvent(new Event("submit"));
-      this.element.dispatchEvent(new CustomEvent("submit", { detail: this.getLatex() }));
+      this.element.dispatchEvent(new CustomEvent("submit", { bubbles: true, detail: this.getLatex() }));
     }
     if (command === "submit") return;
     if (before === this.getLatex()) this.render();
@@ -99,6 +101,7 @@ export class LiteMathInput extends EventTarget {
 
   destroy(): void {
     this.editor.removeEventListener("keydown", this.onKeydown);
+    this.editor.removeEventListener("pointerdown", this.onPointerdown);
     this.mobileInput.removeEventListener("input", this.onMobileInput);
     this.element.replaceChildren();
     this.element.classList.remove("lmi-root");
@@ -134,10 +137,14 @@ export class LiteMathInput extends EventTarget {
     for (const character of value) this.onKeydown(new KeyboardEvent("keydown", { key: character }));
   };
 
+  private readonly onPointerdown = (event: PointerEvent): void => {
+    if (event.pointerType === "touch") this.mobileInput.focus();
+  };
+
   private changed(): void {
     this.render();
     this.dispatchEvent(new Event("change"));
-    this.element.dispatchEvent(new CustomEvent("change", { detail: this.getLatex() }));
+    this.element.dispatchEvent(new CustomEvent("change", { bubbles: true, detail: this.getLatex() }));
   }
 
   private render(): void {

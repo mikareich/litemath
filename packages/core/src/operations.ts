@@ -30,7 +30,16 @@ export const insertFraction = (cursor: Cursor): Cursor => {
   return moved.length ? { row: fraction.den, index: 0 } : { row: fraction.num, index: 0 };
 };
 
-export const insertScript = (cursor: Cursor, field: "sup" | "sub"): Cursor => {
+export const insertScript = (root: Row, cursor: Cursor, field: "sup" | "sub"): Cursor => {
+  const owner = findRowOwner(root, cursor.row);
+  if (owner?.node.type === "supsub" && owner.field !== field) {
+    let target = owner.node[field];
+    if (!target) {
+      target = row();
+      owner.node[field] = target;
+    }
+    return { row: target, index: target.children.length };
+  }
   const children = cursor.row.children;
   let scriptIndex = cursor.index - 1;
   let script = children[scriptIndex];
@@ -70,6 +79,13 @@ export const exitParen = (root: Row, cursor: Cursor): Cursor => {
 
 export const backspace = (root: Row, cursor: Cursor): Cursor => {
   if (cursor.index > 0) {
+    const previous = cursor.row.children[cursor.index - 1]!;
+    const rows = childRows(previous);
+    if (rows.length) {
+      const flattened = rows.flatMap(([, value]) => value.children);
+      cursor.row.children.splice(cursor.index - 1, 1, ...flattened);
+      return { row: cursor.row, index: cursor.index - 1 + flattened.length };
+    }
     cursor.row.children.splice(cursor.index - 1, 1);
     return { row: cursor.row, index: cursor.index - 1 };
   }
